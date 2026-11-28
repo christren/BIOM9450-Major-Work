@@ -1,0 +1,402 @@
+/* 1. General page styles */
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #24334a;
+    background-color: #f4f6f9;
+}
+h1, h2, h3, p {
+    margin: 0 0 10px;
+}
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+a { color: #4c51a5; }
+small, .muted, .small-help, .footer-note, .results-summary {
+    color: #526176;
+    font-size: 13px;
+}
+.small-help, .footer-note, .results-summary {
+    margin: 12px 0;
+}
+code, .mono { font-family: monospace; }
+svg { vertical-align: middle; }
+/* Keep controls hidden until PHP or JavaScript makes them visible. */
+[hidden], input[type="hidden"] { display: none; }
+
+/* 2. Main layout and navigation */
+.shell {
+    display: flex;
+    min-height: 100vh;
+}
+.sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background-color: #182942;
+    color: white;
+    padding: 20px 15px;
+}
+.brand, .nav-link {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+}
+.brand { font-size: 22px; }
+.brand small, .sidebar-note small {
+    display: block;
+    color: #cbd7e8;
+}
+.brand-symbol { margin-right: 8px; }
+.brand strong span { color: #87e2d1; }
+.nav-caption {
+    margin: 30px 10px 10px;
+    color: #cbd7e8;
+    font-size: 12px;
+}
+.nav-link {
+    margin-bottom: 4px;
+    border-radius: 4px;
+}
+.nav-link svg { margin-right: 8px; }
+.nav-link:hover, .nav-link.selected {
+    background-color: #38577d;
+}
+.sidebar-note {
+    margin: 20px 0;
+    padding: 10px;
+    border: 1px solid #526b89;
+}
+.main-column {
+    flex: 1;
+    min-width: 0; /* Prevent wide tables from pushing the sidebar away. */
+    display: flex;
+    flex-direction: column;
+}
+.topbar, .site-footer {
+    background-color: white;
+    padding: 15px 25px;
+    border-bottom: 1px solid #d5dce5;
+}
+.topbar, .site-footer, .user-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.user-meta small { display: block; }
+.avatar {
+    background-color: #e5e9ff;
+    padding: 8px 12px;
+    border-radius: 50%;
+    font-weight: bold;
+}
+.menu-toggle { display: none; }
+.content {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 25px;
+    flex: 1;
+}
+.page-heading { margin-bottom: 20px; }
+.overline, .mini-tag {
+    color: #4c51a5;
+    font-size: 12px;
+    font-weight: bold;
+}
+.site-footer {
+    border-top: 1px solid #d5dce5;
+    font-size: 12px;
+    color: #526176;
+}
+
+/* 3. Buttons, status messages and labels */
+.button, button {
+    display: inline-block;
+    padding: 9px 14px;
+    border: 1px solid #b9c4d1;
+    border-radius: 4px;
+    background-color: white;
+    color: #24334a;
+    font: inherit;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+.button:hover, button:hover { background-color: #e6eaf2; }
+.button.primary {
+    background-color: #4c51a5;
+    border-color: #4c51a5;
+    color: white;
+}
+.button.primary:hover { background-color: #353a82; }
+button:disabled { opacity: 0.5; cursor: default; }
+.button-wide { width: 100%; }
+.row-link, .text-link, .backlink, .gene-link, .sample-link {
+    color: #4c51a5;
+    font-weight: bold;
+}
+.backlink { display: inline-block; margin-bottom: 10px; }
+.chip, .code-pill, .number-tag, .research-chip {
+    display: inline-block;
+    background-color: #e8eafa;
+    color: #343b87;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+.chip.informative { background-color: #e1f3ed; color: #185e4c; }
+.notice, .inline-warning {
+    padding: 12px;
+    border: 1px solid #d5dce5;
+    margin: 12px 0;
+}
+.notice.error { background-color: #fce7e7; color: #972727; }
+.notice.success { background-color: #e1f3ed; color: #185e4c; }
+.inline-warning, .chip.warning { background-color: #fff2d9; color: #754900; }
+
+/* 4. Cards, dashboard and other two-column layouts */
+.panel, .metric-card, .cohort-card, .feedback-card {
+    background-color: white;
+    border: 1px solid #d5dce5;
+    border-radius: 6px;
+    padding: 18px;
+    margin-bottom: 15px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.panel-title, .toolbar, .toolbar-actions, .hero-actions,
+.profile-hero, .profile-tags, .cohort-heading, .cohort-metrics,
+.cohort-links, .quick-links, .researcher-shortcut, .future-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.panel-title, .toolbar, .cohort-heading, .researcher-shortcut {
+    justify-content: space-between;
+}
+.panel-title, .toolbar { margin-bottom: 12px; }
+.panel-title p { color: #526176; }
+.hero-banner, .login-art {
+    background-color: #203a60;
+    color: white;
+    padding: 25px;
+}
+.hero-banner { border-radius: 6px; margin-bottom: 15px; }
+.hero-banner .overline, .story-kicker { color: #a6eee1; }
+.hero-actions { margin-top: 15px; }
+/* Decorative artwork is not required for the website to work. */
+.hero-orbit, .orb, .analysis-mark, .nav-dot { display: none; }
+.dashboard-grid, .two-column, .form-grid, .detail-grid,
+.metrics-row, .cohort-grid, .integration-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.metrics-row, .integration-grid { grid-template-columns: repeat(4, 1fr); }
+.cohort-grid { grid-template-columns: repeat(3, 1fr); }
+.metric-card strong, .profile-stat strong {
+    display: block;
+    font-size: 25px;
+}
+.metric-symbol, .cohort-icon, .future-icon, .signin-mark {
+    display: inline-block;
+    background-color: #e8eafa;
+    color: #4c51a5;
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+.metric-caption, .cohort-metrics small { display: block; }
+.quick-link {
+    flex: 1;
+    padding: 12px;
+    background-color: #f1f3fa;
+    border: 1px solid #d5dce5;
+}
+.cohort-metrics { margin: 15px 0; }
+.cohort-metrics b, .integration-grid strong { display: block; }
+.analytics-intro, .future-banner, .researcher-shortcut {
+    background-color: #e8eafa;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+}
+.future-banner > div { min-width: 0; }
+.empty-state, .no-results {
+    text-align: center;
+    padding: 25px 10px;
+    color: #526176;
+}
+.empty-state strong { display: block; }
+
+/* 5. Tables and search results */
+.table-scroll { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+th, td {
+    border-bottom: 1px solid #d5dce5;
+    padding: 10px;
+    vertical-align: middle;
+}
+th { background-color: #edf1f6; }
+tr:hover { background-color: #f4f6fa; }
+.dense-table { min-width: 1000px; }
+.table-subline { display: block; font-size: 12px; color: #526176; }
+.variant-alleles { max-width: 170px; overflow-wrap: anywhere; }
+.impact.high { color: #972727; }
+.impact.moderate { color: #875000; }
+.impact.low { color: #185e4c; }
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* 6. Forms and filters */
+label {
+    display: block;
+    font-weight: bold;
+    margin: 8px 0 5px;
+}
+input, select, textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #b9c4d1;
+    border-radius: 4px;
+    background-color: white;
+    font: inherit;
+}
+input[type="checkbox"], input[type="radio"] { width: auto; }
+textarea { min-height: 80px; }
+.filters, .form-actions, .gene-compare-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.search-field, .filter-field { flex: 1; min-width: 140px; }
+.search-inner { display: flex; align-items: center; gap: 6px; }
+.search-inner input { min-width: 0; }
+.field, .detail-grid > div { min-width: 0; }
+.field.full, .form-actions, .detail-grid .span-two { grid-column: 1 / -1; }
+.field small { display: block; margin-top: 5px; }
+.form-stack button, .account-form button, .feedback-form button { margin-top: 15px; }
+.form-layout { align-items: start; }
+.required-fields, .gene-choice-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+}
+.required-fields code, .sample-choice, .sample-lookup {
+    background-color: #edf1f6;
+    padding: 8px;
+    border: 1px solid #d5dce5;
+}
+.sample-choice { margin: 4px; }
+.gene-choice-fieldset { border: 1px solid #d5dce5; }
+.gene-choice { padding: 5px 10px; background-color: #f1f3fa; }
+.gene-compare-form label { width: 100%; }
+.gene-compare-form .search-inner { flex: 1; min-width: 160px; }
+.light-divider { border: 0; border-top: 1px solid #d5dce5; margin: 20px 0; }
+
+/* 7. Patient profiles and charts
+   The bar widths are supplied by PHP or JavaScript using real data. */
+.profile-avatar {
+    width: 70px;
+    height: 70px;
+    background-color: #e8eafa;
+    text-align: center;
+    line-height: 70px;
+    font-size: 26px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-stat { padding: 10px; background-color: #edf1f6; }
+.detail-grid dt { color: #526176; }
+.detail-grid dd { margin: 0; font-weight: bold; overflow-wrap: anywhere; }
+.chart-row, .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+.chart-label, .rank-row > span { width: 85px; overflow-wrap: anywhere; }
+.chart-track, .rank-track {
+    flex: 1;
+    min-width: 0;
+    height: 14px;
+    background-color: #edf1f6;
+}
+.chart-bar, .rank-track i {
+    display: block;
+    height: 100%;
+    background-color: #4c51a5;
+}
+.chart-number, .rank-row b { width: 65px; text-align: right; }
+
+/* 8. Login page */
+.login-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+.login-art, .login-form-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px;
+}
+.login-art .brand { padding: 0; }
+.login-story { margin: 40px 0; }
+.login-story h1 { font-size: 42px; }
+.login-story h1 em { color: #a6eee1; }
+.story-metrics { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 25px; }
+.story-metrics b { display: block; font-size: 24px; }
+.story-bottom { color: #d5e1ef; }
+.login-form-side { background-color: white; }
+.signin-box { width: 100%; max-width: 450px; margin: auto; }
+.sign-divider, .login-help, .login-disclaimer {
+    margin-top: 20px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.sign-divider { font-weight: bold; border-top: 1px solid #d5dce5; padding-top: 15px; }
+
+/* 9. Smaller screens: show the menu only when the button is pressed.
+   app.js adds/removes the class called open. */
+@media (max-width: 1000px) {
+    .shell { display: block; }
+    .sidebar { display: none; width: 100%; }
+    .sidebar.open { display: block; }
+    .menu-toggle { display: inline-block; }
+    .metrics-row, .cohort-grid, .integration-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 650px) {
+    .dashboard-grid, .two-column, .form-grid, .detail-grid,
+    .metrics-row, .cohort-grid, .integration-grid, .login-grid {
+        grid-template-columns: 1fr;
+    }
+    .content, .topbar, .login-art, .login-form-side { padding: 15px; }
+    .login-story h1 { font-size: 30px; }
+    .research-chip { display: none; }
+    .quick-links { flex-direction: column; align-items: stretch; }
+    .button { max-width: 100%; white-space: normal; }
+}
