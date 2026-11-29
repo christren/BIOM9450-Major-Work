@@ -10,6 +10,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = trim($_POST['email'] ?? '');
         $password = (string)($_POST['password'] ?? '');
         $role = (string)($_POST['role'] ?? '');
+        $specialty = trim($_POST['specialty'] ?? '');
+        $institution = trim($_POST['institution'] ?? '');
+        $patientIdInput = trim((string)($_POST['patient_id'] ?? ''));
 
         if ($name === '') {
             throw new RuntimeException('Name is required.');
@@ -26,7 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!in_array($role, ['Patient', 'Researcher', 'Oncologist'])) {
             throw new RuntimeException('Invalid role.');
         }
+        if ($role !== 'Patient' && ($specialty === '' || $institution === '')) {
+            throw new RuntimeException('Specialty and institution are required for this role.');
+        }
 
+        if (strlen($specialty) > 100 || strlen($institution) > 100) {
+            throw new RuntimeException('Specialty and institution must be 100 characters or fewer.');
+        }
         $existing = query_one(
             'SELECT UserID FROM AppUser WHERE Email = ?',
             [$email]
@@ -38,21 +47,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         }
 
+                $linkPatientId = null;
+        if ($role === 'Patient' && $patientIdInput !== '') {
+            $linkPatientId = int_param($patientIdInput);
+            if (!$linkPatientId) {
+                throw new RuntimeException('Patient ID must be a positive whole number.');
+            }
+            $row = query_one('SELECT PatientID, UserID FROM Patient WHERE PatientID = ?', [$linkPatientId]);
+            if (!$row) {
+                throw new RuntimeException('No patient record exists with that ID.');
+            }
+            if (!empty($row['UserID'])) {
+                throw new RuntimeException('That patient record is already linked to an account.');
+            }
+        }
         $hash = password_hash($password, PASSWORD_BCRYPT);
 
-        db()->prepare(
+                $pdo = db();
+        $pdo->beginTransaction();
+
+        $pdo->prepare(
             'INSERT INTO AppUser (Name, Email, Password, Role)
              VALUES (?, ?, ?, ?)'
-        )->execute([
-            $name,
-            $email,
-            $hash,
-            $role
-        ]);
+        )->execute([$name, $email, $hash, $role]);
+
+        if ($role === 'Researcher' || $role === 'Oncologist') {
+            $userId = (int)$pdo->lastInsertId();
+            $pdo->prepare(
+                'INSERT INTO Professional (UserID, Specialty, Institution)
+                 VALUES (?, ?, ?)'
+            )->execute([$userId, $specialty, $institution]);
+        }
+
+                if ($linkPatientId !== null) {
+            $userId = (int)$pdo->lastInsertId();
+            $upd = $pdo->prepare(
+                'UPDATE Patient SET UserID = ? WHERE PatientID = ? AND UserID IS NULL'
+            );
+            $upd->execute([$userId, $linkPatientId]);
+            if ($upd->rowCount() !== 1) {
+                throw new RuntimeException('That patient record was just linked to another account.');
+            }
+        }
+        $pdo->commit();
 
         redirect('login.php');
 
     } catch (Throwable $e) {
+        if (isset($pdo) && $pdo->inTransaction()) { $pdo->rollBack(); }
         $error = $e->getMessage();
     }
 }
@@ -247,6 +289,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <option value="Researcher">Researcher</option>
                     <option value="Oncologist">Oncologist</option>
                 </select>
+                <div id="patient-fields" class="form-stack" style="display:none;">
+    <label>Patient ID number (optional)</label>
+    <input type="number" name="patient_id" id="patient_id" min="1" placeholder="e.g. 301">
+    <small>If your care team gave you a patient ID, enter it to link your record.</small>
+</div>
+                <div id="professional-fields" class="form-stack" style="display:none;">
+    <label>Specialty</label>
+    <input type="text" name="specialty" id="specialty" maxlength="100" placeholder="e.g. Cancer genomics">
+
+    <label>Institution</label>
+    <input type="text" name="institution" id="institution" maxlength="100" placeholder="e.g. UNSW Sydney">
+</div>
 
                 <button
                     class="button primary button-wide"
@@ -348,4 +402,25 @@ passwordInput.addEventListener('input', function(){
 </script>
 
 </body>
+<script>
+(function () {
+    var role = document.querySelector('select[name="role"]');
+    var staff = document.getElementById('professional-fields');
+    var patient = document.getElementById('patient-fields');
+    var spec = document.getElementById('specialty');
+    var inst = document.getElementById('institution');
+
+    function update() {
+        var isStaff = role.value === 'Researcher' || role.value === 'Oncologist';
+        var isPatient = role.value === 'Patient';
+        staff.style.display = isStaff ? '' : 'none';
+        patient.style.display = isPatient ? '' : 'none';
+        spec.required = isStaff;
+        inst.required = isStaff;
+    }
+
+    role.addEventListener('change', update);
+    update();
+})();
+</script>
 </html>
